@@ -8,6 +8,9 @@ import org.koin.core.context.startKoin
 import org.koin.core.module.Module
 import org.koin.dsl.KoinAppDeclaration
 import org.koin.dsl.module
+import app.cash.sqldelight.db.SqlDriver
+import com.example.roost.data.local.DatabaseDriverFactory
+import com.example.roost.data.local.platformDatabaseModule
 
 /** Shared dependency graph. Feature repositories are added as their contracts are introduced. */
 fun appModule(networkConfig: NetworkConfig): Module = module {
@@ -23,6 +26,3 @@ fun initKoin(
     appDeclaration()
     modules(appModule(networkConfig), platformDatabaseModule())
 }
-import app.cash.sqldelight.db.SqlDriver
-import com.example.roost.data.local.DatabaseDriverFactory
-import com.example.roost.data.local.platformDatabaseModule
