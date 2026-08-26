@@ -1,6 +1,6 @@
 package com.example.roost.domain.model
 
-import kotlinx.datetime.Instant
+import kotlin.time.Instant
 
 sealed interface UserId {
     data class Remote(val value: Long) : UserId
