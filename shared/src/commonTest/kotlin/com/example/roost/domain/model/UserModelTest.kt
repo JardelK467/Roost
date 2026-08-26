@@ -3,7 +3,7 @@ package com.example.roost.domain.model
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
-import kotlinx.datetime.Instant
+import kotlin.time.Instant
 
 class UserModelTest {
     @Test

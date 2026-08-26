@@ -13,6 +13,7 @@ import org.koin.dsl.module
 fun appModule(networkConfig: NetworkConfig): Module = module {
     single { networkConfig }
     single<HttpClient> { createHttpClient(get()) }
+    single<SqlDriver> { get<DatabaseDriverFactory>().createDriver() }
 }
 
 fun initKoin(
@@ -20,5 +21,8 @@ fun initKoin(
     appDeclaration: KoinAppDeclaration = {},
 ): KoinApplication = startKoin {
     appDeclaration()
-    modules(appModule(networkConfig))
+    modules(appModule(networkConfig), platformDatabaseModule())
 }
+import app.cash.sqldelight.db.SqlDriver
+import com.example.roost.data.local.DatabaseDriverFactory
+import com.example.roost.data.local.platformDatabaseModule
