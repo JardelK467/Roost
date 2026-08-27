@@ -7,7 +7,7 @@ import kotlin.time.Instant
 
 class UserModelTest {
     @Test
-    fun `temporary users retain their local lifecycle until reconciliation`() {
+    fun temporary_users_retain_their_local_lifecycle_until_reconciliation() {
         val user = User(
             id = UserId.Temporary("local-1"),
             name = "Ada Lovelace",

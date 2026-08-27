@@ -19,7 +19,5 @@ sealed interface UserDataError {
 
     data class Server(val statusCode: Int) : UserDataError
 
-    data object Persistence : UserDataError
-
     data object Unknown : UserDataError
 }

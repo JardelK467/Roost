@@ -30,12 +30,6 @@ android {
         targetSdk = libs.versions.android.targetSdk.get().toInt()
         versionCode = 1
         versionName = "1.0"
-
-        val goRestToken = providers.gradleProperty("gorest.token")
-            .orElse(providers.environmentVariable("GOREST_TOKEN"))
-            .orElse("")
-            .get()
-        buildConfigField("String", "GOREST_TOKEN", "\"$goRestToken\"")
     }
     packaging {
         resources {
@@ -57,6 +51,5 @@ android {
     }
     buildFeatures {
         compose = true
-        buildConfig = true
     }
 }

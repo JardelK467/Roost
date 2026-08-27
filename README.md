@@ -1,44 +1,64 @@
-This is a Kotlin Multiplatform project targeting Android, iOS.
+# Roost
 
-## Local GoRest configuration
+Roost is a Kotlin Multiplatform user feed app targeting Android and iOS.
 
-The GoRest token is deliberately not committed. To enable authenticated create/delete
-operations on Android, add this line to your untracked `local.properties` file:
+The project is built around a shared codebase for data, domain, and presentation logic, with platform-specific entry points for Android and iOS.
+
+## Architecture
+
+The app uses a lightweight Clean Architecture + MVVM structure:
+
+- `data` contains repository implementations, local persistence, remote data sources, and mapping logic
+- `domain` contains models, repository contracts, and result/error types
+- `presentation` contains Compose UI, ViewModels, UI state, and one-off UI events
+
+The shared repository coordinates local-first reads from SQLDelight with remote sync through the GoRest API. UI state is exposed from the ViewModel using `StateFlow`, while transient UI events such as create success, delete undo prompts, and errors are emitted via `SharedFlow`.
+
+This structure was chosen to keep responsibilities clear, make business logic easier to test, and support reuse across both Android and iOS.
+
+## Offline and sync behaviour
+
+The app follows an offline-friendly approach:
+
+- users are observed from the local database
+- refresh syncs remote data into local storage
+- create and delete actions are staged locally and flushed when possible
+- cached content can remain visible when network calls fail
+
+This keeps the feed usable in poor network conditions while still making sync behaviour explicit and testable.
+
+## Local setup
+
+Authenticated GoRest operations require a personal access token. This is intentionally not committed to source control.
+
+
+Add the following to your untracked `local.properties` file:
 
 ```properties
 gorest.token=your_personal_access_token
+gorest.api=https://gorest.co.in/public/v2/
 ```
+This project reads those values at build time so secrets stay out of the repository.
 
-Alternatively, supply `GOREST_TOKEN` in the build environment. The app currently has
-only the shared networking and persistence foundations; API operations are added in
-later tasks.
+## Running the project
 
-* [/iosApp](./iosApp/iosApp) contains an iOS application. Even if you’re sharing your UI with Compose Multiplatform,
-  you need this entry point for your iOS app. This is also where you should add SwiftUI code for your project.
+- Android: `./gradlew :androidApp:assembleDebug`
+- iOS: open `iosApp` in Xcode and run from there
 
-* [/shared](./shared/src) is for code that will be shared across your Compose Multiplatform applications.
-  It contains several subfolders:
-  - [commonMain](./shared/src/commonMain/kotlin) is for code that’s common for all targets.
-  - Other folders are for Kotlin code that will be compiled for only the platform indicated in the folder name.
-    For example, if you want to use Apple’s CoreCrypto for the iOS part of your Kotlin app,
-    the [iosMain](./shared/src/iosMain/kotlin) folder would be the right place for such calls.
-    Similarly, if you want to edit the Desktop (JVM) specific part, the [jvmMain](./shared/src/jvmMain/kotlin)
-    folder is the appropriate location.
+## Running tests
 
-### Running the apps
+- Android host tests: `./gradlew :shared:testAndroidHostTest`
+- iOS simulator tests: `./gradlew :shared:iosSimulatorArm64Test`
 
-Use the run configurations provided by the run widget in your IDE's toolbar. You can also use these commands and options:
+## AI usage
 
-- Android app: `./gradlew :androidApp:assembleDebug`
-- iOS app: open the [/iosApp](./iosApp) directory in Xcode and run it from there.
+AI was used to accelerate implementation.
 
-### Running tests
+It was mainly used to:
 
-Use the run button in your IDE's editor gutter, or run tests using Gradle tasks:
+- help plan the project structure and validate the Clean Architecture / MVVM setup
+- speed up implementation of repetitive or boilerplate-heavy pieces
+- review key components for missing edge cases and state-handling gaps
+- support iteration on UI behavior, offline handling, and state restoration
 
-- Android tests: `./gradlew :shared:testAndroidHostTest`
-- iOS tests: `./gradlew :shared:iosSimulatorArm64Test`
-
----
-
-Learn more about [Kotlin Multiplatform](https://www.jetbrains.com/help/kotlin-multiplatform-dev/get-started.html)…
+Final design choices, architecture decisions, trade-offs, and integration details were reviewed and adapted manually to fit the brief.

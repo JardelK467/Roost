@@ -16,7 +16,7 @@ CREATE INDEX user_sync_status ON user(sync_status);
 selectDisplayUsers:
 SELECT *
 FROM user
-WHERE sync_status != 'deleted'
+WHERE sync_status != 'pending_delete'
 ORDER BY first_seen_at_epoch_millis DESC;
 
 selectByLocalId:
@@ -55,3 +55,15 @@ WHERE local_id = ?;
 deleteByLocalId:
 DELETE FROM user
 WHERE local_id = ?;
+
+selectPendingCreates:
+SELECT *
+FROM user
+WHERE sync_status = 'pending_create'
+ORDER BY first_seen_at_epoch_millis ASC;
+
+selectPendingDeletes:
+SELECT *
+FROM user
+WHERE sync_status = 'pending_delete'
+ORDER BY pending_delete_at_epoch_millis ASC;
